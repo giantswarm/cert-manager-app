@@ -7,6 +7,13 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 
 ## [Unreleased]
 
+### Changed
+
+- Narrow the network policies of all cert-manager workloads to the flows they need, and render either CiliumNetworkPolicies or NetworkPolicies for a workload, never both.
+- Disable the upstream webhook NetworkPolicies in favour of the Giant Swarm ones.
+- Allow only the challenge port to the HTTP01 solver pods and deny their egress.
+- Add per-workload overrides for the CiliumNetworkPolicy egress and ingress rules.
+
 ## [4.3.0] - 2026-11-09
 
 ### Fixed

@@ -8,8 +8,5 @@ dependencies:
 - name: cert-manager-giantswarm-netpol
   repository: ""
   version: 0.1.0
-- name: cert-manager-giantswarm-ciliumnetworkpolicies
-  repository: ""
-  version: 0.1.0
-digest: sha256:ffbf8280a7de90ab3e5a6b6fa25a6223e7c50c862c72c48b7364f1d355be6707
-generated: "2026-07-08T07:18:48.696261-03:00"
+digest: sha256:4fe22c05a27d516ab8e64ac2488379cf969ab9d0eda7c69f973471bcce34cea0
+generated: "2026-12-02T14:00:52.362549803+01:00"

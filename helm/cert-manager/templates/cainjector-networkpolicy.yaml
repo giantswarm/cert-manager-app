@@ -1,34 +1,57 @@
-{{- if .Values.giantswarmNetworkPolicy.enabled }}
+{{- if .Values.cainjector.enabled }}
+{{- if .Values.ciliumNetworkPolicy.enabled }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ include "cainjector.fullname" . }}
+  namespace: {{ include "cert-manager.namespace" . }}
+  labels:
+    app: {{ include "cainjector.name" . }}
+    app.kubernetes.io/name: {{ include "cainjector.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: "cainjector"
+    {{- include "labels" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: "cainjector"
+  egress:
+  {{- with .Values.ciliumNetworkPolicy.cainjector.egress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    - toEntities:
+        - kube-apiserver
+  {{- end }}
+  ingress:
+  {{- with .Values.ciliumNetworkPolicy.cainjector.ingress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    {{- include "cert-manager-app.cnp.metricsIngress" . | nindent 4 }}
+  {{- end }}
+{{- else if .Values.giantswarmNetworkPolicy.enabled }}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: {{ template "cainjector.fullname" . }}-cainjector-network-policy
   namespace: {{ include "cert-manager.namespace" . }}
 spec:
-  egress:
-  - ports:
-    - port: 443
-      protocol: TCP
-    - port: 53
-      protocol: TCP
-    - port: 53
-      protocol: UDP
-    - port: 6443
-      protocol: TCP
-    to:
-    - ipBlock:
-        cidr: 0.0.0.0/0
   podSelector:
     matchLabels:
       app: {{ include "cainjector.name" . }}
       app.kubernetes.io/name: {{ include "cainjector.name" . }}
       app.kubernetes.io/instance: {{ .Release.Name }}
       app.kubernetes.io/component: "cainjector"
-  ingress:
-  - ports:
-    - port: 9402
-      protocol: TCP
   policyTypes:
   - Ingress
   - Egress
+  egress:
+  - ports:
+    - port: 443
+      protocol: TCP
+    - port: 6443
+      protocol: TCP
+  ingress:
+  {{- include "cert-manager-app.np.metricsIngress" . | nindent 2 }}
+{{- end }}
 {{- end }}
