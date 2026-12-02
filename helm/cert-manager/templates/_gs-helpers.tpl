@@ -31,3 +31,57 @@ Override for original helper because Giant Swarm cert-manager chart v2 label sel
 {{- define "webhook.name" -}}
 {{- printf "%s" (include "cert-manager.name" .) -}}
 {{- end -}}
+
+{{/*
+CiliumNetworkPolicy ingress rule allowing alloy-metrics to scrape the metrics port.
+*/}}
+{{- define "cert-manager-app.cnp.metricsIngress" -}}
+- fromEndpoints:
+    - matchLabels:
+        io.kubernetes.pod.namespace: kube-system
+        app.kubernetes.io/name: alloy
+        app.kubernetes.io/instance: alloy-metrics
+  toPorts:
+    - ports:
+        - port: "9402"
+          protocol: TCP
+{{- end -}}
+
+{{/*
+NetworkPolicy ingress rule allowing alloy-metrics to scrape the metrics port.
+*/}}
+{{- define "cert-manager-app.np.metricsIngress" -}}
+- from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: alloy
+          app.kubernetes.io/instance: alloy-metrics
+  ports:
+    - port: 9402
+      protocol: TCP
+{{- end -}}
+
+{{/*
+Ports of the configured HTTP(S) proxies, one per line.
+*/}}
+{{- define "cert-manager-app.proxyPorts" -}}
+{{- $proxy := deepCopy .Values.cluster.proxy | mustMerge .Values.proxy -}}
+{{- $ports := list -}}
+{{- range (list $proxy.http $proxy.https) -}}
+{{- if . -}}
+{{- $url := urlParse . -}}
+{{- $port := regexFind ":[0-9]+$" $url.host | trimPrefix ":" -}}
+{{- if $port -}}
+{{- $ports = append $ports $port -}}
+{{- else if eq $url.scheme "https" -}}
+{{- $ports = append $ports "443" -}}
+{{- else -}}
+{{- $ports = append $ports "80" -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- $ports | uniq | join "\n" -}}
+{{- end -}}

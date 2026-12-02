@@ -1,18 +1,79 @@
-{{- if .Values.giantswarmNetworkPolicy.enabled }}
+{{- if .Values.ciliumNetworkPolicy.enabled }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ template "cert-manager.fullname" . }}
+  namespace: {{ include "cert-manager.namespace" . }}
+  labels:
+    app: {{ template "cert-manager.name" . }}
+    app.kubernetes.io/name: {{ template "cert-manager.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: "controller"
+    {{- include "labels" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: "controller"
+  egress:
+  {{- with .Values.ciliumNetworkPolicy.controller.egress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    - toEntities:
+        - kube-apiserver
+    # ACME servers and DNS provider APIs, cloud metadata endpoints for credentials,
+    # and the HTTP01 self check when the domain resolves to a public load balancer.
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+    # DNS01 propagation check against the authoritative nameservers of the zone.
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # HTTP01 self check when the load balancer address is resolved inside the cluster.
+    - toEntities:
+        - cluster
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+    {{- with include "cert-manager-app.proxyPorts" . }}
+    # HTTP(S) proxy.
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            {{- range splitList "\n" . }}
+            - port: {{ . | quote }}
+              protocol: TCP
+            {{- end }}
+    {{- end }}
+  {{- end }}
+  ingress:
+  {{- with .Values.ciliumNetworkPolicy.controller.ingress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    {{- include "cert-manager-app.cnp.metricsIngress" . | nindent 4 }}
+  {{- end }}
+{{- else if .Values.giantswarmNetworkPolicy.enabled }}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: {{ template "cert-manager.fullname" . }}-network-policy
   namespace: {{ include "cert-manager.namespace" . }}
 spec:
-  egress:
-  - {}
-  ingress:
-  - ports:
-    - port: 9402
-      protocol: TCP
-    - port: 9403
-      protocol: TCP
   podSelector:
     matchLabels:
       app: {{ template "cert-manager.name" . }}
@@ -22,4 +83,24 @@ spec:
   policyTypes:
   - Ingress
   - Egress
+  egress:
+  - ports:
+    - port: 80
+      protocol: TCP
+    - port: 443
+      protocol: TCP
+    - port: 6443
+      protocol: TCP
+    - port: 53
+      protocol: UDP
+    - port: 53
+      protocol: TCP
+    {{- range splitList "\n" (include "cert-manager-app.proxyPorts" .) }}
+    {{- if . }}
+    - port: {{ int . }}
+      protocol: TCP
+    {{- end }}
+    {{- end }}
+  ingress:
+  {{- include "cert-manager-app.np.metricsIngress" . | nindent 2 }}
 {{- end }}
