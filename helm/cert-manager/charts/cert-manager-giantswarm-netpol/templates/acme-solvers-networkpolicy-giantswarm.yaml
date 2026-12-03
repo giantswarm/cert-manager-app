@@ -13,6 +13,6 @@ spec:
   - Ingress
   - Egress
   ingress:
-  - {}
-  egress:
-  - {}
+  - ports:
+    - port: 8089
+      protocol: TCP
