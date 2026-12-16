@@ -11,6 +11,22 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 
 - Updated `cert-manager` to upstream version `v1.21.3`.
 
+## [4.3.0] - 2026-11-09
+
+### Fixed
+
+- Re-release `cert-manager` v4.2.0: CI didn't run properly on the release, and chart versions drifted since then.
+
+## [4.2.0] - 2026-08-06
+
+### Changed
+
+- The ACME HTTP-01 solver of the `letsencrypt-giantswarm` ClusterIssuer now uses Gateway API (`gatewayHTTPRoute`) instead of an Ingress, and targets Envoy Gateway.
+
+### Removed
+
+- `giantSwarmClusterIssuer.acme.http01.enabled` and `giantSwarmClusterIssuer.acme.http01.ingressClassName` (which defaulted to `nginx`). Setting either now fails the Helm render with a message pointing at the replacement values.
+
 ## [4.1.3] - 2026-11-03
 
 ### Fixed
@@ -32,16 +48,6 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 ### Fixed
 
 - Trim the `helm.sh/chart` label of the Giant Swarm resources (VPAs, PodLogs, proxy ConfigMap) to end on an alphanumeric character. A long dev version cut at 63 characters could end on a `.`, and the API server rejected the resource.
-
-## [4.2.0] - 2026-08-06
-
-### Changed
-
-- The ACME HTTP-01 solver of the `letsencrypt-giantswarm` ClusterIssuer now uses Gateway API (`gatewayHTTPRoute`) instead of an Ingress, and targets Envoy Gateway.
-
-### Removed
-
-- `giantSwarmClusterIssuer.acme.http01.enabled` and `giantSwarmClusterIssuer.acme.http01.ingressClassName` (which defaulted to `nginx`). Setting either now fails the Helm render with a message pointing at the replacement values.
 
 ## [4.1.1] - 2026-07-21
 
@@ -155,13 +161,13 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 
 - Changed ownership to team Shield
 
-### Fixed
-
-- Added the option to configure additional `approveSignerNames`.
-
 ### Removed
 
 - Get rid of label `giantswarm.io/monitoring_basic_sli` as this slo generation label is not used anymore.
+
+### Fixed
+
+- Added the option to configure additional `approveSignerNames`.
 
 ## [3.8.1] - 2024-07-30
 
@@ -411,6 +417,8 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 - Default to new IRSA role for `cert-manager-controller` that has permissions needed for the DNS01 challenge via AWS Route53
 
 ## [2.20.1] - 2023-03-16
+
+Not released because of build failure.
 
 ## [2.20.0] - 2023-02-20
 
@@ -808,7 +816,8 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 
 - `cert-manager` upstream helm chart `v0.9.0`. ([#1](https://github.com/giantswarm/cert-manager-app/pull/1))
 
-[Unreleased]: https://github.com/giantswarm/cert-manager-app/compare/v4.1.3...HEAD
+[Unreleased]: https://github.com/giantswarm/cert-manager-app/compare/v4.3.0...HEAD
+[4.3.0]: https://github.com/giantswarm/cert-manager-app/compare/v4.1.3...v4.3.0
 [4.1.3]: https://github.com/giantswarm/cert-manager-app/compare/v4.1.2...v4.1.3
 [4.1.2]: https://github.com/giantswarm/cert-manager-app/compare/v4.2.0...v4.1.2
 [4.2.0]: https://github.com/giantswarm/cert-manager-app/compare/v4.1.1...v4.2.0
