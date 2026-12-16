@@ -10,6 +10,7 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 ### Changed
 
 - Updated `cert-manager` to upstream version `v1.21.3`.
+- **Notes:** the values `prometheus.servicemonitor.targetPort`, `prometheus.servicemonitor.path` and `prometheus.podmonitor.path` are removed and now fail schema validation if set. The controller metrics Service port is renamed from `tcp-prometheus-servicemonitor` to `http-metrics`, and the controller `tokenrequest` Role and RoleBinding are no longer created.
 
 ## [4.3.0] - 2026-11-09
 

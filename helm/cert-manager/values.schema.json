@@ -24,7 +24,10 @@
                             "type": "array"
                         },
                         "tenant": {
-                            "type": "null"
+                            "type": [
+                                "string",
+                                "null"
+                            ]
                         }
                     }
                 },
@@ -474,7 +477,10 @@
                     "type": "array"
                 },
                 "tenant": {
-                    "type": "null"
+                    "type": [
+                        "string",
+                        "null"
+                    ]
                 }
             }
         },
@@ -560,7 +566,10 @@
                             "type": "array"
                         },
                         "tenant": {
-                            "type": "null"
+                            "type": [
+                                "string",
+                                "null"
+                            ]
                         }
                     }
                 },
