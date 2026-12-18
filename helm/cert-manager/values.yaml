@@ -128,13 +128,22 @@ cainjector:
     labels: {}
     relabelings: []
 
-# Giant Swarm NetworkPolicies (rendered by templates/networkpolicy.yaml and
-# templates/cainjector-networkpolicy.yaml). Also gate the GS netpol subcharts.
+# Giant Swarm NetworkPolicies, rendered when ciliumNetworkPolicy is disabled.
+# Also gates the HTTP01 solver NetworkPolicies.
 giantswarmNetworkPolicy:
   enabled: true
 
 ciliumNetworkPolicy:
   enabled: false
+  controller:
+    egress: []
+    ingress: []
+  webhook:
+    egress: []
+    ingress: []
+  cainjector:
+    egress: []
+    ingress: []
 
 # -----------------------------------------------------------------------------
 # Vendored upstream cert-manager chart values.
@@ -254,7 +263,7 @@ cert-manager:
     podLabels:
       apps.giantswarm.io/affinity: cert-manager-webhook
     networkPolicy:
-      enabled: true
+      enabled: false
 
   cainjector:
     enabled: *cainjectorEnabled
