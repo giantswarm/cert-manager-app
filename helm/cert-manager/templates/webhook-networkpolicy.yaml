@@ -1,0 +1,68 @@
+{{- $securePort := index .Values "cert-manager" "webhook" "securePort" | default 10250 }}
+{{- if .Values.ciliumNetworkPolicy.enabled }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ include "webhook.fullname" . }}
+  namespace: {{ include "cert-manager.namespace" . }}
+  labels:
+    app: {{ include "webhook.name" . }}
+    app.kubernetes.io/name: {{ include "webhook.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: "webhook"
+    {{- include "labels" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: "webhook"
+  egress:
+  {{- with .Values.ciliumNetworkPolicy.webhook.egress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    - toEntities:
+        - kube-apiserver
+  {{- end }}
+  ingress:
+  {{- with .Values.ciliumNetworkPolicy.webhook.ingress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    # Admission and conversion requests. They arrive as remote-node when the
+    # API server reaches the pod through another node.
+    - fromEntities:
+        - kube-apiserver
+        - remote-node
+      toPorts:
+        - ports:
+            - port: {{ $securePort | quote }}
+              protocol: TCP
+    {{- include "cert-manager-app.cnp.metricsIngress" . | nindent 4 }}
+  {{- end }}
+{{- else if .Values.giantswarmNetworkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "webhook.fullname" . }}-network-policy
+  namespace: {{ include "cert-manager.namespace" . }}
+spec:
+  podSelector:
+    matchLabels:
+      app: {{ include "webhook.name" . }}
+      app.kubernetes.io/name: {{ include "webhook.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: "webhook"
+  policyTypes:
+  - Ingress
+  - Egress
+  egress:
+  - ports:
+    - port: 443
+      protocol: TCP
+    - port: 6443
+      protocol: TCP
+  ingress:
+  - ports:
+    - port: {{ $securePort }}
+      protocol: TCP
+  {{- include "cert-manager-app.np.metricsIngress" . | nindent 2 }}
+{{- end }}
