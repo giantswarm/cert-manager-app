@@ -1,0 +1,44 @@
+{{- $name := .Values.giantSwarmClusterIssuer.name }}
+{{- if or .Values.ciliumNetworkPolicy.enabled .Values.giantswarmNetworkPolicy.enabled }}
+{{- if .Values.ciliumNetworkPolicy.enabled }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+{{- else }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+{{- end }}
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    giantswarm.io/service-type: "managed"
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded,hook-failed
+spec:
+{{- if .Values.ciliumNetworkPolicy.enabled }}
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $name }}
+  egress:
+    - toEntities:
+        - kube-apiserver
+  ingress:
+    - {}
+{{- else }}
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $name }}
+  policyTypes:
+  - Ingress
+  - Egress
+  egress:
+  - ports:
+    - port: 443
+      protocol: TCP
+    - port: 6443
+      protocol: TCP
+{{- end }}
+{{- end }}
