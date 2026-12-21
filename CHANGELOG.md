@@ -9,6 +9,8 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 
 ### Changed
 
+- Updated `cert-manager` to upstream version `v1.21.3`.
+- **Notes:** the values `prometheus.servicemonitor.targetPort`, `prometheus.servicemonitor.path` and `prometheus.podmonitor.path` are removed and now fail schema validation if set. The controller metrics Service port is renamed from `tcp-prometheus-servicemonitor` to `http-metrics`, and the controller `tokenrequest` Role and RoleBinding are no longer created.
 - Narrow the network policies of all cert-manager workloads to the flows they need, and render either CiliumNetworkPolicies or NetworkPolicies for a workload, never both.
 - Disable the upstream webhook NetworkPolicies in favour of the Giant Swarm ones.
 - Allow only the challenge port to the HTTP01 solver pods and deny their egress.

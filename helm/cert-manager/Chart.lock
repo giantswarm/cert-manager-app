@@ -1,12 +1,12 @@
 dependencies:
 - name: cert-manager
   repository: ""
-  version: v1.20.3
+  version: v1.21.3
 - name: cert-manager-giantswarm-clusterissuer
   repository: ""
   version: 2.0.0
 - name: cert-manager-giantswarm-netpol
   repository: ""
   version: 0.1.0
-digest: sha256:4fe22c05a27d516ab8e64ac2488379cf969ab9d0eda7c69f973471bcce34cea0
-generated: "2026-12-02T14:00:52.362549803+01:00"
+digest: sha256:01fbb9744a0f773cc7b5a70b3ce95bc296bce4f685f56ce8a01d40a63db94a27
+generated: "2026-12-21T12:48:35.319904-03:00"
