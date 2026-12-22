@@ -6,7 +6,7 @@ index 2ed9178..2cd91b3 100644
    - protocol: TCP
      port: 9402
      name: http-metrics
-+    targetPort: {{ .Values.prometheus.servicemonitor.targetPort }}
++    targetPort: http-metrics
    selector:
      app.kubernetes.io/name: {{ include "cainjector.name" . }}
      app.kubernetes.io/instance: {{ .Release.Name }}
