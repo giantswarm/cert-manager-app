@@ -2,7 +2,7 @@
 #
 #    devctl
 #
-#    https://github.com/giantswarm/devctl/blob/aaad9b704f02c1f1011f72ee280562330b138631/pkg/gen/input/workflows/internal/file/sync_from_upstream.yaml.template
+#    https://github.com/giantswarm/devctl/blob/7896f5b5993e6d94cca3c3d73a4d14f95021630a/pkg/gen/input/workflows/internal/file/sync_from_upstream.yaml.template
 #
 name: Sync from upstream
 
@@ -26,5 +26,5 @@ jobs:
       # a skew against the consumer's own pre-commit job makes every sync PR fail
       # its schema check. The values-schema-json generator needs no pin here --
       # the helm-schema hook installs and pins it itself.
-      helm_docs_version: '1.15.1'
+      helm_docs_version: '1.16.1'
     secrets: inherit
